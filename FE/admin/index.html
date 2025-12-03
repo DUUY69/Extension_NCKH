@@ -1,0 +1,1194 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+	<meta charset="UTF-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+	<title>Research Paper Admin - Papers & Search</title>
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+	<style>
+		:root {
+			color-scheme: light;
+			font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+		}
+
+		body {
+			margin: 0;
+			background: #f5f6fb;
+			color: #1f2430;
+		}
+
+		header {
+			background: #1c1f4a;
+			color: #fff;
+			padding: 24px;
+		}
+
+		nav {
+			background: #fff;
+			padding: 12px 24px;
+			border-bottom: 1px solid #eef0fb;
+			display: flex;
+			flex-wrap: wrap;
+			gap: 8px;
+		}
+
+		nav a {
+			color: #5b67f2;
+			text-decoration: none;
+			padding: 8px 12px;
+			border-radius: 6px;
+			font-weight: 500;
+			transition: all 0.2s;
+		}
+
+		nav a:hover {
+			background: #f8f9fa;
+		}
+
+		nav a[style*="font-weight: 600"] {
+			background: #e0ecff;
+			color: #1d4ed8;
+		}
+
+		main {
+			padding: 24px;
+			max-width: 1400px;
+			margin: auto;
+		}
+
+		section {
+			background: #fff;
+			border-radius: 16px;
+			padding: 20px;
+			margin-bottom: 24px;
+			box-shadow: 0 10px 40px -24px rgba(15, 23, 42, 0.4);
+		}
+
+		h1 {
+			margin: 0;
+			font-size: 24px;
+			font-weight: 600;
+		}
+
+		h2 {
+			margin-top: 0;
+			font-size: 18px;
+			font-weight: 600;
+		}
+
+		label {
+			font-size: 14px;
+			font-weight: 500;
+			margin-right: 8px;
+			display: block;
+			margin-bottom: 4px;
+		}
+
+		input,
+		select,
+		button,
+		textarea {
+			font-family: inherit;
+			font-size: 14px;
+			border: 1px solid #d6d9f5;
+			border-radius: 8px;
+			padding: 10px 12px;
+			background: #fff;
+			box-sizing: border-box;
+		}
+
+		input[type="text"],
+		input[type="number"],
+		select,
+		textarea {
+			width: 100%;
+		}
+
+		button {
+			background: linear-gradient(135deg, #5b67f2, #8b5cf6);
+			color: #fff;
+			border: none;
+			cursor: pointer;
+			font-weight: 600;
+			width: auto;
+			padding: 10px 24px;
+		}
+
+		button:disabled {
+			opacity: 0.6;
+			cursor: not-allowed;
+		}
+
+		.filter-grid {
+			display: grid;
+			grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+			gap: 16px;
+			margin-bottom: 16px;
+		}
+
+		table {
+			width: 100%;
+			border-collapse: collapse;
+			font-size: 14px;
+		}
+
+		th,
+		td {
+			padding: 12px 10px;
+			border-bottom: 1px solid #eef0fb;
+			vertical-align: top;
+		}
+
+		th {
+			text-align: left;
+			font-size: 13px;
+			color: #6b7280;
+			text-transform: uppercase;
+			letter-spacing: 0.05em;
+		}
+
+		tr:hover {
+			background: #f9f9ff;
+		}
+
+		.status-pill {
+			display: inline-flex;
+			align-items: center;
+			gap: 6px;
+			padding: 4px 10px;
+			border-radius: 999px;
+			font-size: 12px;
+			font-weight: 600;
+		}
+
+		.status-IMPORTED {
+			background: #e0ecff;
+			color: #1d4ed8;
+		}
+
+		.status-REVIEWING {
+			background: #fff7e6;
+			color: #b45309;
+		}
+
+		.status-VALIDATED {
+			background: #e0ffe6;
+			color: #059669;
+		}
+
+		.status-FLAGGED {
+			background: #ffe4e6;
+			color: #b91c1c;
+		}
+
+		.status-ARCHIVED {
+			background: #e5e7eb;
+			color: #374151;
+		}
+
+		#detail-panel {
+			position: fixed;
+			right: 0;
+			top: 0;
+			width: 750px;
+			height: 100vh;
+			background: #fff;
+			box-shadow: -4px 0 24px rgba(0, 0, 0, 0.1);
+			overflow-y: auto;
+			transform: translateX(100%);
+			transition: transform 0.3s;
+			z-index: 1000;
+		}
+
+		#detail-panel.open {
+			transform: translateX(0);
+		}
+
+		.panel-header {
+			padding: 20px;
+			border-bottom: 1px solid #eef0fb;
+			display: flex;
+			justify-content: space-between;
+			align-items: center;
+			position: sticky;
+			top: 0;
+			background: #fff;
+			z-index: 10;
+		}
+
+		.panel-content {
+			padding: 20px;
+			word-wrap: break-word;
+			overflow-wrap: break-word;
+		}
+		
+		.panel-content p {
+			word-wrap: break-word;
+			overflow-wrap: break-word;
+		}
+
+		.form-group {
+			margin-bottom: 16px;
+		}
+
+		.form-group label {
+			display: block;
+			margin-bottom: 6px;
+			font-weight: 500;
+		}
+
+		.keyword-tag {
+			display: inline-block;
+			padding: 4px 8px;
+			background: #e0ecff;
+			color: #1d4ed8;
+			border-radius: 4px;
+			font-size: 12px;
+			margin: 2px;
+		}
+
+		.keyword-input-container {
+			display: flex;
+			gap: 8px;
+			flex-wrap: wrap;
+			margin-top: 8px;
+		}
+
+		.keyword-chip {
+			display: inline-flex;
+			align-items: center;
+			gap: 6px;
+			padding: 6px 12px;
+			background: #e0ecff;
+			color: #1d4ed8;
+			border-radius: 16px;
+			font-size: 13px;
+		}
+
+		.keyword-chip button {
+			background: none;
+			border: none;
+			color: #1d4ed8;
+			cursor: pointer;
+			padding: 0;
+			width: 16px;
+			height: 16px;
+			font-size: 14px;
+			line-height: 1;
+		}
+
+		.btn-secondary {
+			background: #6b7280;
+		}
+
+		.btn-success {
+			background: #28a745;
+		}
+
+		.detail-section {
+			margin-bottom: 20px;
+			padding: 16px;
+			background: #f8f9fa;
+			border-radius: 12px;
+			word-wrap: break-word;
+			overflow-wrap: break-word;
+		}
+
+		.detail-section h3 {
+			margin: 0 0 12px 0;
+			font-size: 16px;
+			font-weight: 600;
+			color: #1f2430;
+		}
+
+		.detail-info-grid {
+			display: grid;
+			grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+			gap: 12px;
+		}
+
+		.detail-info-card {
+			background: #fff;
+			border-radius: 10px;
+			padding: 12px;
+			border: 1px solid #e5e7eb;
+			overflow: hidden;
+			word-wrap: break-word;
+			overflow-wrap: break-word;
+		}
+
+		.detail-info-card label {
+			font-size: 12px;
+			text-transform: uppercase;
+			color: #6b7280;
+			margin-bottom: 6px;
+			display: block;
+		}
+
+		.detail-info-card strong {
+			font-size: 14px;
+			color: #1f2430;
+			word-wrap: break-word;
+			overflow-wrap: break-word;
+		}
+		
+		.detail-info-card a {
+			word-wrap: break-word;
+			overflow-wrap: break-word;
+		}
+
+		.detail-list {
+			list-style: none;
+			padding: 0;
+			margin: 0;
+		}
+
+		.detail-list li {
+			padding: 8px 0;
+			border-bottom: 1px solid #e5e7eb;
+			font-size: 14px;
+			color: #1f2430;
+		}
+
+		.detail-list li:last-child {
+			border-bottom: none;
+		}
+
+		.detail-list .affiliation-label {
+			display: block;
+			font-size: 12px;
+			color: #6b7280;
+			margin-top: 4px;
+		}
+
+		.status-control {
+			display: flex;
+			gap: 8px;
+			align-items: center;
+			flex-wrap: wrap;
+			margin-top: 12px;
+			width: 100%;
+		}
+
+		.status-control .status-pill {
+			flex-shrink: 0;
+		}
+
+		.status-control select {
+			min-width: 150px;
+			max-width: 200px;
+			flex: 0 1 auto;
+			padding: 8px 12px;
+			border: 1px solid #e5e7eb;
+			border-radius: 6px;
+			font-size: 14px;
+		}
+
+		.status-control button {
+			flex: 0 1 auto;
+			white-space: nowrap;
+			padding: 8px 16px;
+			font-size: 14px;
+		}
+
+		@media (max-width: 800px) {
+			.status-control {
+				flex-direction: column;
+				align-items: stretch;
+			}
+
+			.status-control select,
+			.status-control button {
+				width: 100%;
+				max-width: 100%;
+			}
+		}
+
+		.analysis-pill {
+			display: inline-block;
+			padding: 6px 12px;
+			background: #e0ecff;
+			color: #1d4ed8;
+			border-radius: 999px;
+			font-size: 12px;
+			margin-right: 6px;
+			margin-bottom: 6px;
+		}
+
+		.history-card {
+			border: 1px solid #e5e7eb;
+			border-radius: 8px;
+			padding: 12px;
+			margin-bottom: 12px;
+			background: #fff;
+		}
+
+		.history-card strong {
+			display: block;
+			margin-bottom: 4px;
+		}
+
+		.history-card small {
+			color: #6b7280;
+		}
+
+		@media (max-width: 768px) {
+			main {
+				padding: 16px;
+			}
+
+			#detail-panel {
+				width: 100%;
+			}
+		}
+	</style>
+</head>
+
+<body>
+	<header>
+		<h1>📚 Research Paper Admin</h1>
+		<p>Quản lý và tìm kiếm bài báo với bộ lọc nâng cao</p>
+	</header>
+
+	<nav>
+		<a href="home.html">🏠 Home</a>
+		<a href="index.html" style="font-weight: 600; color: #1c1f4a;">📄 Papers & Tìm kiếm</a>
+		<a href="dashboard.html">📊 Dashboard</a>
+		<a href="review.html">👤 Review</a>
+	</nav>
+
+	<main>
+		<section>
+			<h2>Bộ lọc tìm kiếm</h2>
+			<div class="filter-grid">
+				<div>
+					<label>Từ khóa (title)</label>
+					<input type="text" id="filter-q" placeholder="Nhập từ khóa...">
+				</div>
+				<div>
+					<label>Trạng thái</label>
+					<select id="filter-status">
+						<option value="">Tất cả</option>
+						<option value="IMPORTED">IMPORTED</option>
+						<option value="REVIEWING">REVIEWING</option>
+						<option value="VALIDATED">VALIDATED</option>
+						<option value="FLAGGED">FLAGGED</option>
+						<option value="ARCHIVED">ARCHIVED</option>
+					</select>
+				</div>
+				<div>
+					<label>Năm từ</label>
+					<input type="number" id="filter-yearFrom" placeholder="2020" min="1900" max="2030">
+				</div>
+				<div>
+					<label>Năm đến</label>
+					<input type="number" id="filter-yearTo" placeholder="2025" min="1900" max="2030">
+				</div>
+				<div>
+					<label>Trích dẫn tối thiểu</label>
+					<input type="number" id="filter-minCitations" placeholder="0" min="0">
+				</div>
+				<div>
+					<label>Trích dẫn tối đa</label>
+					<input type="number" id="filter-maxCitations" placeholder="1000" min="0">
+				</div>
+				<div>
+					<label>Từ khóa (keyword)</label>
+					<input type="text" id="filter-keyword" list="keyword-list" placeholder="Chọn hoặc nhập từ khóa...">
+					<datalist id="keyword-list"></datalist>
+				</div>
+				<div>
+					<label>Tác giả</label>
+					<input type="text" id="filter-author" placeholder="Tên tác giả">
+				</div>
+				<div>
+					<label>Lĩnh vực</label>
+					<input type="text" id="filter-field" list="field-list" placeholder="Chọn hoặc nhập lĩnh vực...">
+					<datalist id="field-list"></datalist>
+				</div>
+			</div>
+			<div style="display: flex; gap: 8px; margin-top: 16px;">
+				<button id="btn-search">🔍 Tìm kiếm</button>
+				<button id="btn-reset" class="btn-secondary">Xóa bộ lọc</button>
+			</div>
+		</section>
+
+		<section>
+			<div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;">
+				<h2>Danh sách bài báo</h2>
+				<div style="display:flex; gap:8px; align-items:center;">
+					<button id="btn-refresh">🔄 Tải lại</button>
+				</div>
+			</div>
+			<div id="bulk-actions" style="display:none; margin-bottom: 16px; padding: 12px; background: #f8f9fa; border-radius: 8px;">
+				<strong>Đã chọn <span id="selected-count">0</span> bài báo:</strong>
+				<button id="btn-bulk-archive" class="btn-secondary" style="margin-left: 12px;">Archive</button>
+				<button id="btn-bulk-validate" class="btn-success" style="margin-left: 8px;">Validate</button>
+				<button id="btn-bulk-flag" style="margin-left: 8px; background: #dc3545;">Flag</button>
+			</div>
+			<div style="overflow:auto;">
+				<table id="paper-table">
+					<thead>
+						<tr>
+							<th><input type="checkbox" id="select-all"></th>
+							<th>ID</th>
+							<th>Tiêu đề</th>
+							<th>DOI</th>
+							<th>Venue</th>
+							<th>Năm</th>
+							<th>Trích dẫn</th>
+							<th>Trạng thái</th>
+							<th>Actions</th>
+						</tr>
+					</thead>
+					<tbody></tbody>
+				</table>
+			</div>
+			<div id="pagination" style="margin-top: 16px; text-align: center;"></div>
+		</section>
+	</main>
+
+	<div id="detail-panel">
+		<div class="panel-header">
+			<h2 style="margin: 0;">Chi tiết bài báo</h2>
+			<button id="btn-close-panel" style="width: auto; padding: 4px 12px;">✕</button>
+		</div>
+		<div class="panel-content" id="panel-content">
+			<p>Chọn một bài báo để xem chi tiết</p>
+		</div>
+	</div>
+
+	<script>
+		const API_BASE = 'http://localhost:8080';
+		let currentPage = 0;
+		const pageSize = 25;
+		let currentPaperId = null;
+		let editMode = false;
+		const statusOptions = ["IMPORTED", "REVIEWING", "VALIDATED", "FLAGGED", "ARCHIVED"];
+
+		// Load keywords and research fields on page load
+		async function loadKeywordsAndFields() {
+			try {
+				const [keywordsRes, fieldsRes] = await Promise.all([
+					fetch(`${API_BASE}/api/stats/all-keywords`),
+					fetch(`${API_BASE}/api/stats/all-research-fields`)
+				]);
+
+				if (keywordsRes.ok) {
+					const keywords = await keywordsRes.json();
+					const keywordList = document.getElementById('keyword-list');
+					keywordList.innerHTML = '';
+					keywords.forEach(keyword => {
+						const option = document.createElement('option');
+						option.value = keyword;
+						keywordList.appendChild(option);
+					});
+				}
+
+				if (fieldsRes.ok) {
+					const fields = await fieldsRes.json();
+					const fieldList = document.getElementById('field-list');
+					fieldList.innerHTML = '';
+					fields.forEach(field => {
+						const option = document.createElement('option');
+						option.value = field;
+						fieldList.appendChild(option);
+					});
+				}
+			} catch (err) {
+				console.error('Lỗi khi tải keywords và research fields:', err);
+			}
+		}
+
+		async function performSearch() {
+			const params = new URLSearchParams();
+			params.set('page', currentPage);
+			params.set('size', pageSize);
+
+			const q = document.getElementById('filter-q').value.trim();
+			const status = document.getElementById('filter-status').value;
+			const yearFrom = document.getElementById('filter-yearFrom').value;
+			const yearTo = document.getElementById('filter-yearTo').value;
+			const minCitations = document.getElementById('filter-minCitations').value;
+			const maxCitations = document.getElementById('filter-maxCitations').value;
+			const keyword = document.getElementById('filter-keyword').value.trim();
+			const author = document.getElementById('filter-author').value.trim();
+			const field = document.getElementById('filter-field').value.trim();
+
+			if (q) params.set('q', q);
+			if (status) params.set('status', status);
+			if (yearFrom) params.set('yearFrom', yearFrom);
+			if (yearTo) params.set('yearTo', yearTo);
+			if (minCitations) params.set('minCitations', minCitations);
+			if (maxCitations) params.set('maxCitations', maxCitations);
+			if (keyword) params.set('keyword', keyword);
+			if (author) params.set('author', author);
+			if (field) params.set('field', field);
+
+			try {
+				const res = await fetch(`${API_BASE}/api/papers/query?${params.toString()}`);
+				if (!res.ok) {
+					document.querySelector('#paper-table tbody').innerHTML = `<tr><td colspan="9" style="color: red;">Lỗi: HTTP ${res.status}</td></tr>`;
+					return;
+				}
+				const data = await res.json();
+				renderTable(data);
+			} catch (err) {
+				document.querySelector('#paper-table tbody').innerHTML = `<tr><td colspan="9" style="color: red;">Lỗi: ${err.message}</td></tr>`;
+			}
+		}
+
+		function renderTable(data) {
+			const tableBody = document.querySelector('#paper-table tbody');
+			if (!data.content || data.content.length === 0) {
+				tableBody.innerHTML = `<tr><td colspan="9" style="text-align:center;">Không tìm thấy kết quả</td></tr>`;
+				document.getElementById('pagination').innerHTML = '';
+				return;
+			}
+
+			tableBody.innerHTML = '';
+			data.content.forEach(row => {
+				const tr = document.createElement('tr');
+				tr.innerHTML = `
+					<td><input type="checkbox" class="paper-checkbox" data-paper-id="${row.paperId}"></td>
+					<td>#${row.paperId}</td>
+					<td>${row.title || '—'}</td>
+					<td>
+						<div>${row.doi || '—'}</div>
+						${row.doi ? `<a href="https://doi.org/${row.doi}" target="_blank" rel="noopener" style="font-size: 12px; color: #5b67f2;">Mở DOI</a>` : ''}
+					</td>
+					<td>
+						<div>${row.journalName || ''}</div>
+						<div>${row.conferenceName || ''}</div>
+					</td>
+					<td>${row.publicationYear || '—'}</td>
+					<td>${row.citationCount || 0}</td>
+					<td>
+						<div class="status-pill status-${row.status}">${row.status}</div>
+					</td>
+					<td>
+						<button onclick="showPaperDetail(${row.paperId})" style="padding: 6px 12px; font-size: 12px;">Xem chi tiết</button>
+					</td>
+				`;
+				tableBody.appendChild(tr);
+			});
+
+			// Pagination
+			if (data.totalPages > 1) {
+				let paginationHtml = '';
+				if (currentPage > 0) {
+					paginationHtml += `<button onclick="currentPage--; performSearch();">← Trước</button>`;
+				}
+				paginationHtml += `<span style="margin: 0 16px;">Trang ${currentPage + 1} / ${data.totalPages} (${data.totalElements} bài báo)</span>`;
+				if (currentPage < data.totalPages - 1) {
+					paginationHtml += `<button onclick="currentPage++; performSearch();">Sau →</button>`;
+				}
+				document.getElementById('pagination').innerHTML = paginationHtml;
+			} else {
+				document.getElementById('pagination').innerHTML = '';
+			}
+
+			// Bulk actions
+			document.getElementById('select-all').addEventListener('change', (e) => {
+				document.querySelectorAll('.paper-checkbox').forEach(cb => cb.checked = e.target.checked);
+				updateBulkActions();
+			});
+
+			document.querySelectorAll('.paper-checkbox').forEach(cb => {
+				cb.addEventListener('change', updateBulkActions);
+			});
+		}
+
+		function updateBulkActions() {
+			const selected = document.querySelectorAll('.paper-checkbox:checked');
+			const count = selected.length;
+			document.getElementById('selected-count').textContent = count;
+			document.getElementById('bulk-actions').style.display = count > 0 ? 'block' : 'none';
+		}
+
+		async function bulkUpdateStatus(newStatus) {
+			const selected = Array.from(document.querySelectorAll('.paper-checkbox:checked'))
+				.map(cb => cb.getAttribute('data-paper-id'));
+			if (selected.length === 0) return;
+
+			if (!confirm(`Cập nhật ${selected.length} bài báo sang trạng thái ${newStatus}?`)) return;
+
+			for (const paperId of selected) {
+				await updatePaperStatus(paperId, newStatus);
+			}
+			await performSearch();
+		}
+
+		async function updatePaperStatus(paperId, status) {
+			const res = await fetch(`${API_BASE}/api/admin/papers/${paperId}/status`, {
+				method: 'PATCH',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify({ status })
+			});
+			return res.ok;
+		}
+
+		async function quickUpdateStatus() {
+			// Lấy currentPaperId từ window hoặc từ biến local
+			const paperId = window.currentPaperId || currentPaperId;
+			if (!paperId) {
+				alert('Không tìm thấy ID bài báo. Vui lòng tải lại trang chi tiết.');
+				return;
+			}
+			
+			const select = document.getElementById('quick-status-select');
+			if (!select) {
+				alert('Không tìm thấy dropdown trạng thái.');
+				return;
+			}
+			
+			const newStatus = select.value;
+			if (!newStatus) {
+				alert('Vui lòng chọn trạng thái.');
+				return;
+			}
+			
+			// Tìm và disable button
+			const btn = document.querySelector('.status-control .btn-success');
+			const originalText = btn?.textContent || 'Cập nhật trạng thái';
+			if (btn) {
+				btn.disabled = true;
+				btn.textContent = 'Đang cập nhật...';
+			}
+			
+			try {
+				const ok = await updatePaperStatus(paperId, newStatus);
+				if (!ok) {
+					throw new Error('HTTP request failed');
+				}
+				
+				// Refresh detail và search
+				await showPaperDetail(paperId);
+				await performSearch();
+				
+				if (btn) {
+					btn.disabled = false;
+					btn.textContent = originalText;
+				}
+			} catch (error) {
+				console.error('Error updating status:', error);
+				alert('Không thể cập nhật trạng thái. Vui lòng thử lại.');
+				if (btn) {
+					btn.disabled = false;
+					btn.textContent = originalText;
+				}
+			}
+		}
+
+		async function showPaperDetail(paperId) {
+			currentPaperId = paperId;
+			window.currentPaperId = paperId; // Lưu vào window để dễ truy cập
+			editMode = false;
+			const panel = document.getElementById('detail-panel');
+			const content = document.getElementById('panel-content');
+			content.innerHTML = '<p>Đang tải...</p>';
+			panel.classList.add('open');
+
+			try {
+				const res = await fetch(`${API_BASE}/api/papers/detail/${paperId}`);
+				if (!res.ok) {
+					content.innerHTML = `<p style="color: red;">Lỗi: HTTP ${res.status}</p>`;
+					return;
+				}
+				const detail = await res.json();
+				renderDetailPanel(detail);
+			} catch (err) {
+				content.innerHTML = `<p style="color: red;">Lỗi khi gọi API: ${err.message}</p>`;
+			}
+		}
+
+		function renderDetailPanel(detail) {
+			window.currentDetail = detail;
+			const content = document.getElementById('panel-content');
+			let html = '';
+
+			const formatDate = (value) => {
+				if (!value) return '—';
+				const date = new Date(value);
+				return isNaN(date.getTime()) ? value : date.toLocaleDateString('vi-VN');
+			};
+
+			const formatDateTime = (value) => {
+				if (!value) return '—';
+				const date = new Date(value);
+				return isNaN(date.getTime()) ? value : date.toLocaleString('vi-VN');
+			};
+
+			if (!editMode) {
+				const authorsList = detail.authors && detail.authors.length
+					? `<ul class="detail-list">${detail.authors.map((author, idx) => {
+						const affiliation = detail.affiliations && detail.affiliations[idx] ? detail.affiliations[idx] : '';
+						return `<li><strong>${author}</strong>${affiliation ? `<span class="affiliation-label">${affiliation}</span>` : ''}</li>`;
+					}).join('')}</ul>`
+					: '<p>Chưa có dữ liệu</p>';
+
+				const keywordsTags = detail.keywords && detail.keywords.length
+					? detail.keywords.map(kw => `<span class="keyword-tag">${kw}</span>`).join('')
+					: '<p>Chưa có dữ liệu</p>';
+
+				const fieldsTags = detail.researchFields && detail.researchFields.length
+					? detail.researchFields.map(field => `<span class="keyword-tag" style="background:#ecfccb;color:#15803d;">${field}</span>`).join('')
+					: '<p>Chưa có dữ liệu</p>';
+
+				let venueHtml = '';
+				if (detail.journalName) {
+					venueHtml += `<p><strong>Journal:</strong> ${detail.journalName}${detail.journalImpactFactor ? ` (IF: ${detail.journalImpactFactor})` : ''}</p>`;
+				}
+				if (detail.conferenceName) {
+					venueHtml += `<p><strong>Conference:</strong> ${detail.conferenceName}</p>`;
+				}
+				if (!venueHtml) {
+					venueHtml = '<p>Chưa có dữ liệu</p>';
+				}
+
+				let analysisHtml = '<p>Chưa có dữ liệu</p>';
+				const analysis = detail.filteredAnalysis;
+				if (analysis) {
+					const qa = analysis.qualityAssessment || {};
+					const summary = analysis.summary || {};
+					const impact = qa.impactMetrics || {};
+					const recency = qa.recencyScore || {};
+					const jq = qa.journalQuality || {};
+					let pills = '';
+					if (recency.freshnessLabel) {
+						pills += `<span class="analysis-pill">Độ mới: ${recency.freshnessLabel}</span>`;
+					}
+					if (jq.quartile && jq.quartile !== 'Unknown') {
+						pills += `<span class="analysis-pill">Quartile: ${jq.quartile}</span>`;
+					}
+					if (impact.citationTrend) {
+						pills += `<span class="analysis-pill">Xu hướng: ${impact.citationTrend}</span>`;
+					}
+
+					let highlightsHtml = '';
+					if (summary.keyHighlights && summary.keyHighlights.length) {
+						highlightsHtml = `<h4>Điểm nổi bật</h4>${summary.keyHighlights.map(item => `<div class="history-card" style="background:#fff7ed;border-color:#fed7aa;">${item}</div>`).join('')}`;
+					}
+
+					let warningsHtml = '';
+					if (analysis.warnings && analysis.warnings.length) {
+						warningsHtml = `<h4>Cảnh báo</h4>${analysis.warnings.map(item => `<div class="history-card" style="background:#ffe4e6;border-color:#fecdd3;">${item}</div>`).join('')}`;
+					}
+
+					let recommendationsHtml = '';
+					if (analysis.recommendations && analysis.recommendations.length) {
+						recommendationsHtml = `<h4>Khuyến nghị</h4>${analysis.recommendations.map(item => `<div class="history-card" style="background:#ecfccb;border-color:#d9f99d;">${item}</div>`).join('')}`;
+					}
+
+					analysisHtml = `
+						<div class="detail-info-grid">
+							<div class="detail-info-card">
+								<label>Điểm chất lượng</label>
+								<strong>${qa.overallScore ?? '—'} / 100</strong>
+								${qa.scoreLabel ? `<small>${qa.scoreLabel}</small>` : ''}
+							</div>
+							<div class="detail-info-card">
+								<label>Trích dẫn</label>
+								<strong>${impact.citationCount ?? '—'}</strong>
+								${impact.citationsPerYear ? `<small>${impact.citationsPerYear.toFixed(1)} / năm</small>` : ''}
+							</div>
+							<div class="detail-info-card">
+								<label>Ảnh hưởng</label>
+								<strong>${impact.isHighlyInfuential ? 'Cao' : (impact.isHighlyInfuential === false ? 'Thấp' : '—')}</strong>
+							</div>
+						</div>
+						${pills ? `<div style="margin-top:12px;">${pills}</div>` : ''}
+						${summary.oneLiner ? `<p style="margin-top:12px;"><strong>Tóm tắt:</strong> ${summary.oneLiner}</p>` : ''}
+						${highlightsHtml}
+						${recommendationsHtml}
+						${warningsHtml}
+					`;
+				}
+
+				const feedbackHtml = detail.reviewFeedback && detail.reviewFeedback.length
+					? detail.reviewFeedback.map(feedback => `
+						<div class="history-card">
+							<strong>${feedback.reviewerName || 'Reviewer'}</strong>
+							<small>${formatDateTime(feedback.createdAt)}</small>
+							<div>Điểm thủ công: ${feedback.manualScore ?? '—'}/100</div>
+							${feedback.comment ? `<p style="margin-top:8px;">${feedback.comment}</p>` : ''}
+						</div>
+					`).join('')
+					: '<p>Chưa có dữ liệu</p>';
+
+				const snapshotsHtml = detail.snapshots && detail.snapshots.length
+					? detail.snapshots.map(snapshot => `
+						<div class="history-card">
+							<strong>Version: ${snapshot.aiVersion || '—'}</strong>
+							<small>${formatDateTime(snapshot.createdAt)}</small>
+							<div>Score: ${snapshot.overallScore ?? '—'}</div>
+							${snapshot.summary ? `<p style="margin-top:8px;">${snapshot.summary}</p>` : ''}
+						</div>
+					`).join('')
+					: '<p>Chưa có snapshot</p>';
+
+				const statusOptionsHtml = statusOptions.map(option => `<option value="${option}" ${option === detail.status ? 'selected' : ''}>${option}</option>`).join('');
+
+				html = `
+					<div class="detail-section">
+						<h3>Trạng thái & thao tác nhanh</h3>
+						<div class="status-control">
+							<span class="status-pill status-${detail.status}">${detail.status}</span>
+							<select id="quick-status-select">${statusOptionsHtml}</select>
+							<button class="btn-success" onclick="quickUpdateStatus()">Cập nhật trạng thái</button>
+							<button class="btn-secondary" onclick="toggleEditMode()">✏️ Chỉnh sửa chi tiết</button>
+						</div>
+					</div>
+					<div class="detail-section">
+						<h3>Thông tin cơ bản</h3>
+						<div class="detail-info-grid">
+							<div class="detail-info-card">
+								<label>ID</label>
+								<strong>#${detail.paperId || '—'}</strong>
+							</div>
+							<div class="detail-info-card">
+								<label>DOI</label>
+								<strong>${detail.doi ? `<a href="https://doi.org/${detail.doi}" target="_blank">${detail.doi}</a>` : '—'}</strong>
+							</div>
+							<div class="detail-info-card">
+								<label>Năm</label>
+								<strong>${detail.publicationYear || '—'}</strong>
+							</div>
+							<div class="detail-info-card">
+								<label>Ngày xuất bản</label>
+								<strong>${formatDate(detail.publicationDate)}</strong>
+							</div>
+							<div class="detail-info-card">
+								<label>Trích dẫn</label>
+								<strong>${detail.citationCount ?? 0}</strong>
+							</div>
+							<div class="detail-info-card">
+								<label>PDF</label>
+								<strong>${detail.pdfUrl ? `<a href="${detail.pdfUrl}" target="_blank">Mở PDF</a>` : '—'}</strong>
+							</div>
+						</div>
+						<div style="margin-top:12px;">
+							<h4>Tóm tắt</h4>
+							<p style="white-space: pre-wrap;">${detail.abstractText || 'Chưa có tóm tắt'}</p>
+						</div>
+					</div>
+					<div class="detail-section">
+						<h3>Tác giả & Đơn vị</h3>
+						${authorsList}
+					</div>
+					<div class="detail-section">
+						<h3>Từ khóa</h3>
+						${keywordsTags}
+						<h3 style="margin-top:16px;">Lĩnh vực</h3>
+						${fieldsTags}
+					</div>
+					<div class="detail-section">
+						<h3>Nơi công bố</h3>
+						${venueHtml}
+					</div>
+					<div class="detail-section">
+						<h3>Phân tích</h3>
+						${analysisHtml}
+					</div>
+					<div class="detail-section">
+						<h3>Snapshot gần đây</h3>
+						${snapshotsHtml}
+					</div>
+					<div class="detail-section">
+						<h3>Lịch sử review</h3>
+						${feedbackHtml}
+					</div>
+				`;
+			} else {
+				// Edit mode
+				window.currentKeywords = [...(detail.keywords || [])];
+				const keywords = window.currentKeywords;
+				html = `
+					<div style="margin-bottom: 20px;">
+						<button onclick="savePaper()" class="btn-success" style="width: 100%; margin-bottom: 8px;">💾 Lưu thay đổi</button>
+						<button onclick="toggleEditMode()" class="btn-secondary" style="width: 100%;">❌ Hủy</button>
+					</div>
+					<form id="edit-form">
+						<div class="form-group">
+							<label>Tiêu đề</label>
+							<input type="text" id="edit-title" value="${(detail.title || '').replace(/"/g, '&quot;')}">
+						</div>
+						<div class="form-group">
+							<label>Tóm tắt</label>
+							<textarea id="edit-abstract" rows="5">${(detail.abstractText || '').replace(/</g, '&lt;').replace(/>/g, '&gt;')}</textarea>
+						</div>
+						<div class="form-group">
+							<label>Năm xuất bản</label>
+							<input type="number" id="edit-year" value="${detail.publicationYear || ''}" min="1900" max="2030">
+						</div>
+						<div class="form-group">
+							<label>Ngày xuất bản</label>
+							<input type="text" id="edit-date" value="${detail.publicationDate || ''}" placeholder="YYYY-MM-DD">
+						</div>
+						<div class="form-group">
+							<label>Số trích dẫn</label>
+							<input type="number" id="edit-citations" value="${detail.citationCount || 0}" min="0">
+						</div>
+						<div class="form-group">
+							<label>Trạng thái</label>
+							<select id="edit-status">
+								<option value="IMPORTED" ${detail.status === 'IMPORTED' ? 'selected' : ''}>IMPORTED</option>
+								<option value="REVIEWING" ${detail.status === 'REVIEWING' ? 'selected' : ''}>REVIEWING</option>
+								<option value="VALIDATED" ${detail.status === 'VALIDATED' ? 'selected' : ''}>VALIDATED</option>
+								<option value="FLAGGED" ${detail.status === 'FLAGGED' ? 'selected' : ''}>FLAGGED</option>
+								<option value="ARCHIVED" ${detail.status === 'ARCHIVED' ? 'selected' : ''}>ARCHIVED</option>
+							</select>
+						</div>
+						<div class="form-group">
+							<label>PDF URL</label>
+							<input type="text" id="edit-pdfUrl" value="${detail.pdfUrl || ''}">
+						</div>
+						<div class="form-group">
+							<label>Từ khóa</label>
+							<div id="edit-keywords-container" class="keyword-input-container"></div>
+							<input type="text" id="edit-keyword-input" list="keyword-list" placeholder="Thêm từ khóa..." style="margin-top: 8px;">
+						</div>
+					</form>
+				`;
+
+				// Render keywords chips
+				setTimeout(() => {
+					const container = document.getElementById('edit-keywords-container');
+					keywords.forEach(kw => {
+						const chip = document.createElement('div');
+						chip.className = 'keyword-chip';
+						const escapedKw = kw.replace(/'/g, "\\'").replace(/"/g, '&quot;');
+						chip.innerHTML = `${kw}<button onclick="removeKeyword('${escapedKw}')">×</button>`;
+						container.appendChild(chip);
+					});
+
+					document.getElementById('edit-keyword-input').addEventListener('keypress', (e) => {
+						if (e.key === 'Enter') {
+							e.preventDefault();
+							const input = document.getElementById('edit-keyword-input');
+							const newKeyword = input.value.trim();
+							if (newKeyword && !window.currentKeywords.includes(newKeyword)) {
+								window.currentKeywords.push(newKeyword);
+								const chip = document.createElement('div');
+								chip.className = 'keyword-chip';
+								const escapedKw = newKeyword.replace(/'/g, "\\'").replace(/"/g, '&quot;');
+								chip.innerHTML = `${newKeyword}<button onclick="removeKeyword('${escapedKw}')">×</button>`;
+								container.appendChild(chip);
+								input.value = '';
+							}
+						}
+					});
+				}, 100);
+			}
+
+			content.innerHTML = html;
+		}
+
+		function toggleEditMode() {
+			if (!currentPaperId || !window.currentDetail) return;
+			editMode = !editMode;
+			renderDetailPanel(window.currentDetail);
+		}
+
+		function removeKeyword(keyword) {
+			const index = window.currentKeywords.indexOf(keyword);
+			if (index > -1) {
+				window.currentKeywords.splice(index, 1);
+				const container = document.getElementById('edit-keywords-container');
+				container.innerHTML = '';
+				window.currentKeywords.forEach(kw => {
+					const chip = document.createElement('div');
+					chip.className = 'keyword-chip';
+					const escapedKw = kw.replace(/'/g, "\\'").replace(/"/g, '&quot;');
+					chip.innerHTML = `${kw}<button onclick="removeKeyword('${escapedKw}')">×</button>`;
+					container.appendChild(chip);
+				});
+			}
+		}
+
+		async function savePaper() {
+			if (!currentPaperId) return;
+
+			const title = document.getElementById('edit-title').value.trim();
+			const abstractText = document.getElementById('edit-abstract').value.trim();
+			const publicationYear = document.getElementById('edit-year').value ? parseInt(document.getElementById('edit-year').value) : null;
+			const publicationDate = document.getElementById('edit-date').value.trim();
+			const citationCount = document.getElementById('edit-citations').value ? parseInt(document.getElementById('edit-citations').value) : null;
+			const status = document.getElementById('edit-status').value;
+			const pdfUrl = document.getElementById('edit-pdfUrl').value.trim();
+			const keywords = window.currentKeywords || [];
+
+			const updateData = {};
+			if (title) updateData.title = title;
+			if (abstractText) updateData.abstractText = abstractText;
+			if (publicationYear) updateData.publicationYear = publicationYear;
+			if (publicationDate) updateData.publicationDate = publicationDate;
+			if (citationCount !== null) updateData.citationCount = citationCount;
+			if (status) updateData.status = status;
+			if (pdfUrl) updateData.pdfUrl = pdfUrl;
+			if (keywords.length > 0) updateData.keywords = keywords;
+
+			try {
+				const res = await fetch(`${API_BASE}/api/papers/${currentPaperId}`, {
+					method: 'PATCH',
+					headers: { 'Content-Type': 'application/json' },
+					body: JSON.stringify(updateData)
+				});
+
+				if (!res.ok) {
+					alert(`Lỗi khi cập nhật: HTTP ${res.status}`);
+					return;
+				}
+
+				alert('Đã cập nhật thành công!');
+				editMode = false;
+				await showPaperDetail(currentPaperId);
+				await performSearch();
+			} catch (err) {
+				alert(`Lỗi: ${err.message}`);
+			}
+		}
+
+		function resetFilters() {
+			document.getElementById('filter-q').value = '';
+			document.getElementById('filter-status').value = '';
+			document.getElementById('filter-yearFrom').value = '';
+			document.getElementById('filter-yearTo').value = '';
+			document.getElementById('filter-minCitations').value = '';
+			document.getElementById('filter-maxCitations').value = '';
+			document.getElementById('filter-keyword').value = '';
+			document.getElementById('filter-author').value = '';
+			document.getElementById('filter-field').value = '';
+			currentPage = 0;
+			performSearch();
+		}
+
+		// Event listeners
+		document.getElementById('btn-search').addEventListener('click', performSearch);
+		document.getElementById('btn-reset').addEventListener('click', resetFilters);
+		document.getElementById('btn-refresh').addEventListener('click', performSearch);
+		document.getElementById('btn-close-panel').addEventListener('click', () => {
+			document.getElementById('detail-panel').classList.remove('open');
+		});
+		document.getElementById('btn-bulk-archive').addEventListener('click', () => bulkUpdateStatus('ARCHIVED'));
+		document.getElementById('btn-bulk-validate').addEventListener('click', () => bulkUpdateStatus('VALIDATED'));
+		document.getElementById('btn-bulk-flag').addEventListener('click', () => bulkUpdateStatus('FLAGGED'));
+
+		// Make functions global
+		window.showPaperDetail = showPaperDetail;
+		window.toggleEditMode = toggleEditMode;
+		window.removeKeyword = removeKeyword;
+		window.savePaper = savePaper;
+		window.currentKeywords = [];
+		window.currentDetail = null;
+
+		// Load initial data
+		loadKeywordsAndFields();
+		performSearch();
+	</script>
+</body>
+
+</html>

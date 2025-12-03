@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+	<meta charset="UTF-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+	<title>Review Paper - Research Paper Admin</title>
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+	<style>
+		:root {
+			color-scheme: light;
+			font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+		}
+
+		body {
+			margin: 0;
+			background: #f5f6fb;
+			color: #1f2430;
+		}
+
+		header {
+			background: #1c1f4a;
+			color: #fff;
+			padding: 24px;
+		}
+
+		nav {
+			background: #fff;
+			padding: 12px 24px;
+			border-bottom: 1px solid #eef0fb;
+			display: flex;
+			flex-wrap: wrap;
+			gap: 8px;
+		}
+
+		nav a {
+			color: #5b67f2;
+			text-decoration: none;
+			padding: 8px 12px;
+			border-radius: 6px;
+			font-weight: 500;
+			transition: all 0.2s;
+		}
+
+		nav a:hover {
+			background: #f8f9fa;
+		}
+
+		nav a[style*="font-weight: 600"] {
+			background: #e0ecff;
+			color: #1d4ed8;
+		}
+
+		main {
+			padding: 24px;
+			max-width: 1200px;
+			margin: auto;
+		}
+
+		section {
+			background: #fff;
+			border-radius: 16px;
+			padding: 20px;
+			margin-bottom: 24px;
+			box-shadow: 0 10px 40px -24px rgba(15, 23, 42, 0.4);
+		}
+
+		h1 {
+			margin: 0;
+			font-size: 24px;
+			font-weight: 600;
+		}
+
+		h2 {
+			margin-top: 0;
+			font-size: 18px;
+			font-weight: 600;
+		}
+
+		h3 {
+			font-size: 16px;
+			font-weight: 600;
+			margin-top: 20px;
+			margin-bottom: 12px;
+		}
+
+		label {
+			font-size: 14px;
+			font-weight: 500;
+			display: block;
+			margin-bottom: 8px;
+		}
+
+		input, select, textarea, button {
+			font-family: inherit;
+			font-size: 14px;
+			border: 1px solid #d6d9f5;
+			border-radius: 8px;
+			padding: 10px 12px;
+			width: 100%;
+			box-sizing: border-box;
+		}
+
+		textarea {
+			min-height: 120px;
+			resize: vertical;
+		}
+
+		button {
+			background: linear-gradient(135deg, #5b67f2, #8b5cf6);
+			color: #fff;
+			border: none;
+			cursor: pointer;
+			font-weight: 600;
+			padding: 12px 24px;
+			width: auto;
+			margin-right: 8px;
+		}
+
+		button:hover {
+			opacity: 0.9;
+		}
+
+		button.approve {
+			background: #28a745;
+		}
+
+		button.reject {
+			background: #dc3545;
+		}
+
+		button.flag {
+			background: #ffc107;
+			color: #1f2430;
+		}
+
+		.info-grid {
+			display: grid;
+			grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+			gap: 16px;
+			margin-bottom: 16px;
+		}
+
+		.info-item {
+			padding: 12px;
+			background: #f8f9fa;
+			border-radius: 8px;
+		}
+
+		.info-label {
+			font-size: 12px;
+			color: #6b7280;
+			text-transform: uppercase;
+			letter-spacing: 0.05em;
+			margin-bottom: 4px;
+		}
+
+		.info-value {
+			font-size: 14px;
+			font-weight: 500;
+			color: #1f2430;
+		}
+
+		.score-comparison {
+			display: flex;
+			gap: 24px;
+			margin: 20px 0;
+		}
+
+		.score-box {
+			flex: 1;
+			padding: 20px;
+			border-radius: 8px;
+			text-align: center;
+		}
+
+		.score-box.ai {
+			background: #e0ecff;
+		}
+
+		.score-box.manual {
+			background: #fff7e6;
+		}
+
+		.score-value {
+			font-size: 48px;
+			font-weight: 700;
+			margin: 8px 0;
+		}
+
+		.score-label {
+			font-size: 12px;
+			color: #6b7280;
+			text-transform: uppercase;
+		}
+
+		.status-pill {
+			display: inline-flex;
+			align-items: center;
+			gap: 6px;
+			padding: 4px 10px;
+			border-radius: 999px;
+			font-size: 12px;
+			font-weight: 600;
+		}
+
+		.status-IMPORTED { background: #e0ecff; color: #1d4ed8; }
+		.status-REVIEWING { background: #fff7e6; color: #b45309; }
+		.status-VALIDATED { background: #e0ffe6; color: #059669; }
+		.status-FLAGGED { background: #ffe4e6; color: #b91c1c; }
+		.status-ARCHIVED { background: #e5e7eb; color: #374151; }
+	</style>
+</head>
+<body>
+	<header>
+		<h1>👤 Review Paper</h1>
+		<p id="paper-title-loading">Đang tải...</p>
+	</header>
+
+	<nav>
+		<a href="home.html">🏠 Home</a>
+		<a href="index.html">📄 Papers & Tìm kiếm</a>
+		<a href="dashboard.html">📊 Dashboard</a>
+		<a href="#" id="review-link-nav" style="font-weight: 600; color: #1c1f4a;">👤 Review</a>
+	</nav>
+
+	<main>
+		<section id="paper-selector-section" style="display: none;">
+			<h2>Chọn bài báo để review</h2>
+			<div style="margin-bottom: 16px;">
+				<label for="paper-search-input">Tìm kiếm bài báo (DOI, Title, hoặc ID):</label>
+				<input type="text" id="paper-search-input" placeholder="Nhập DOI, title hoặc ID bài báo..." 
+					style="margin-bottom: 12px;">
+				<button type="button" onclick="searchPapers()" style="width: auto;">🔍 Tìm kiếm</button>
+			</div>
+			<div id="paper-search-results" style="max-height: 400px; overflow-y: auto; border: 1px solid #e5e7eb; border-radius: 8px; padding: 12px;">
+				<p style="color: #6b7280; text-align: center;">Sử dụng ô tìm kiếm ở trên để tìm bài báo</p>
+			</div>
+		</section>
+
+		<section id="paper-detail-section" style="display: none;">
+			<h2>Thông tin bài báo</h2>
+			<div class="info-grid" id="paper-info">
+				<div class="info-item">
+					<div class="info-label">DOI</div>
+					<div class="info-value" id="info-doi">—</div>
+				</div>
+				<div class="info-item">
+					<div class="info-label">Năm</div>
+					<div class="info-value" id="info-year">—</div>
+				</div>
+				<div class="info-item">
+					<div class="info-label">Trích dẫn</div>
+					<div class="info-value" id="info-citations">—</div>
+				</div>
+				<div class="info-item">
+					<div class="info-label">Trạng thái</div>
+					<div class="info-value" id="info-status">—</div>
+				</div>
+			</div>
+		</section>
+
+		<section>
+			<h2>So sánh điểm số</h2>
+			<div class="score-comparison">
+				<div class="score-box ai">
+					<div class="score-label">AI Score</div>
+					<div class="score-value" id="ai-score">—</div>
+					<div style="font-size: 12px; color: #6b7280; margin-top: 8px;" id="ai-label">—</div>
+				</div>
+				<div class="score-box manual">
+					<div class="score-label">Manual Score</div>
+					<div class="score-value" id="manual-score-display">—</div>
+					<div style="font-size: 12px; color: #6b7280; margin-top: 8px;">Nhập điểm thủ công</div>
+				</div>
+			</div>
+		</section>
+
+		<section>
+			<h2>AI Summary</h2>
+			<div id="ai-summary">
+				<p style="color: #6b7280;">Đang tải...</p>
+			</div>
+		</section>
+
+		<section>
+			<h2>Review Form</h2>
+			<form id="review-form">
+				<label for="reviewer-name">Tên Reviewer *</label>
+				<input type="text" id="reviewer-name" required placeholder="Nhập tên của bạn">
+
+				<label for="manual-score">Điểm thủ công (0-100)</label>
+				<input type="number" id="manual-score" min="0" max="100" placeholder="Nhập điểm từ 0-100">
+
+				<label for="comment">Nhận xét</label>
+				<textarea id="comment" placeholder="Nhập nhận xét về bài báo..."></textarea>
+
+				<div style="margin-top: 20px; display: flex; gap: 8px;">
+					<button type="button" class="approve" onclick="updateStatus('VALIDATED')">✅ Approve</button>
+					<button type="button" class="reject" onclick="updateStatus('FLAGGED')">❌ Reject</button>
+					<button type="button" class="flag" onclick="updateStatus('FLAGGED')">⚠️ Flag</button>
+					<button type="submit">💾 Lưu Feedback</button>
+				</div>
+			</form>
+		</section>
+	</main>
+
+	<script>
+		const API_BASE = 'http://localhost:8080';
+		const urlParams = new URLSearchParams(window.location.search);
+		let paperId = urlParams.get('id');
+
+		// Update review link with paperId if available
+		if (paperId) {
+			const reviewLinkNav = document.getElementById('review-link-nav');
+			if (reviewLinkNav) {
+				reviewLinkNav.href = `review.html?id=${paperId}`;
+			}
+		}
+
+		// If no paperId, show paper selector and hide review sections
+		if (!paperId) {
+			document.getElementById('paper-selector-section').style.display = 'block';
+			// Hide all review sections
+			const sections = document.querySelectorAll('section');
+			sections.forEach((section, index) => {
+				if (index > 0) { // Keep paper-selector-section visible (index 0)
+					section.style.display = 'none';
+				}
+			});
+			// Load recent papers for quick selection
+			loadRecentPapers();
+		} else {
+			document.getElementById('paper-selector-section').style.display = 'none';
+			// Show all review sections
+			const sections = document.querySelectorAll('section');
+			sections.forEach((section, index) => {
+				if (index > 0) { // Hide paper-selector-section, show the rest
+					section.style.display = 'block';
+				}
+			});
+		}
+
+		async function loadPaperDetail() {
+			if (!paperId) return;
+			
+			try {
+				const res = await fetch(`${API_BASE}/api/papers/${paperId}`);
+				if (!res.ok) {
+					if (res.status === 404) {
+						throw new Error('Không tìm thấy bài báo với ID này');
+					}
+					throw new Error(`HTTP ${res.status}`);
+				}
+				const data = await res.json();
+				renderPaperInfo(data);
+				renderAISummary(data);
+				document.getElementById('paper-title-loading').textContent = data.title || 'Review Paper';
+			} catch (err) {
+				const main = document.querySelector('main');
+				main.innerHTML = `
+					<section style="text-align: center; padding: 40px;">
+						<h1 style="color: #dc3545;">❌ Lỗi</h1>
+						<p style="font-size: 16px; margin: 20px 0;">${err.message}</p>
+						<div style="display: flex; gap: 12px; justify-content: center; margin-top: 24px;">
+							<a href="index.html" style="background: #5b67f2; color: white; padding: 12px 24px; border-radius: 8px; text-decoration: none; font-weight: 600;">📄 Quay lại Papers</a>
+							<a href="search.html" style="background: #6b7280; color: white; padding: 12px 24px; border-radius: 8px; text-decoration: none; font-weight: 600;">🔍 Tìm kiếm</a>
+						</div>
+					</section>
+				`;
+			}
+		}
+
+		function renderPaperInfo(data) {
+			document.getElementById('info-doi').innerHTML = data.doi ? 
+				`<a href="https://doi.org/${data.doi}" target="_blank">${data.doi}</a>` : '—';
+			document.getElementById('info-year').textContent = data.publicationYear || '—';
+			document.getElementById('info-citations').textContent = data.citationCount || 0;
+			document.getElementById('info-status').innerHTML = data.status ? 
+				`<span class="status-pill status-${data.status}">${data.status}</span>` : '—';
+
+			// AI Score
+			if (data.filteredAnalysis && data.filteredAnalysis.qualityAssessment) {
+				const score = data.filteredAnalysis.qualityAssessment.overallScore;
+				const label = data.filteredAnalysis.qualityAssessment.scoreLabel;
+				document.getElementById('ai-score').textContent = score !== null ? score : '—';
+				document.getElementById('ai-label').textContent = label || '—';
+			}
+		}
+
+		function renderAISummary(data) {
+			const analysis = data.filteredAnalysis;
+			if (!analysis) {
+				document.getElementById('ai-summary').innerHTML = '<p style="color: #6b7280;">Chưa có phân tích AI</p>';
+				return;
+			}
+
+			let html = '';
+			if (analysis.summary && analysis.summary.oneLiner) {
+				html += `<p><strong>Tóm tắt:</strong> ${analysis.summary.oneLiner}</p>`;
+			}
+			if (analysis.summary && analysis.summary.keyHighlights && analysis.summary.keyHighlights.length > 0) {
+				html += `<h3>Điểm nổi bật</h3><ul>`;
+				analysis.summary.keyHighlights.forEach(h => {
+					html += `<li>${h}</li>`;
+				});
+				html += `</ul>`;
+			}
+			if (analysis.recommendations && analysis.recommendations.length > 0) {
+				html += `<h3>Khuyến nghị</h3><ul>`;
+				analysis.recommendations.forEach(r => {
+					html += `<li>${r}</li>`;
+				});
+				html += `</ul>`;
+			}
+			if (analysis.warnings && analysis.warnings.length > 0) {
+				html += `<h3>Cảnh báo</h3><ul>`;
+				analysis.warnings.forEach(w => {
+					html += `<li style="color: #dc3545;">${w}</li>`;
+				});
+				html += `</ul>`;
+			}
+
+			document.getElementById('ai-summary').innerHTML = html || '<p style="color: #6b7280;">Không có dữ liệu</p>';
+		}
+
+		async function updateStatus(newStatus) {
+			if (!paperId) {
+				alert('Không có ID bài báo');
+				return;
+			}
+
+			const reviewer = document.getElementById('reviewer-name')?.value;
+			const note = document.getElementById('comment')?.value;
+
+			if (!reviewer) {
+				alert('Vui lòng nhập tên reviewer trước');
+				return;
+			}
+
+			try {
+				const res = await fetch(`${API_BASE}/api/admin/papers/${paperId}/status`, {
+					method: 'PATCH',
+					headers: { 'Content-Type': 'application/json' },
+					body: JSON.stringify({ status: newStatus, reviewer, note })
+				});
+
+				if (!res.ok) throw new Error(`HTTP ${res.status}`);
+				alert('Đã cập nhật trạng thái thành công!');
+				await loadPaperDetail();
+			} catch (err) {
+				alert(`Lỗi: ${err.message}`);
+			}
+		}
+
+		const reviewForm = document.getElementById('review-form');
+		if (reviewForm) {
+			reviewForm.addEventListener('submit', async (e) => {
+				e.preventDefault();
+				if (!paperId) {
+					alert('Không có ID bài báo');
+					return;
+				}
+
+				const reviewer = document.getElementById('reviewer-name')?.value;
+				const manualScoreInput = document.getElementById('manual-score');
+				const manualScore = manualScoreInput?.value;
+				const comment = document.getElementById('comment')?.value;
+
+				if (!reviewer) {
+					alert('Vui lòng nhập tên reviewer');
+					return;
+				}
+
+				try {
+					const res = await fetch(`${API_BASE}/api/papers/${paperId}/feedback`, {
+						method: 'POST',
+						headers: { 'Content-Type': 'application/json' },
+						body: JSON.stringify({
+							reviewer,
+							manualScore: manualScore ? parseInt(manualScore) : null,
+							comment
+						})
+					});
+
+					if (!res.ok) throw new Error(`HTTP ${res.status}`);
+					alert('Đã lưu feedback thành công!');
+					
+					// Update display
+					if (manualScoreInput && manualScore) {
+						const display = document.getElementById('manual-score-display');
+						if (display) {
+							display.textContent = manualScore;
+						}
+					}
+				} catch (err) {
+					alert(`Lỗi: ${err.message}`);
+				}
+			});
+		}
+
+		// Update manual score display
+		const manualScoreInput = document.getElementById('manual-score');
+		if (manualScoreInput) {
+			manualScoreInput.addEventListener('input', (e) => {
+				const score = e.target.value;
+				const display = document.getElementById('manual-score-display');
+				if (display) {
+					display.textContent = score || '—';
+				}
+			});
+		}
+
+		// Load paper detail if paperId exists
+		if (paperId) {
+			loadPaperDetail();
+		}
+
+		// Load recent papers for quick selection
+		async function loadRecentPapers() {
+			try {
+				const res = await fetch(`${API_BASE}/api/papers/query?page=0&size=10`);
+				if (!res.ok) return;
+				const data = await res.json();
+				if (data.content && data.content.length > 0) {
+					displayPaperResults(data.content, 'Bài báo gần đây:');
+				}
+			} catch (err) {
+				console.error('Error loading recent papers:', err);
+			}
+		}
+
+		// Search papers
+		async function searchPapers() {
+			const searchInput = document.getElementById('paper-search-input');
+			const query = searchInput?.value?.trim();
+			
+			if (!query) {
+				alert('Vui lòng nhập từ khóa tìm kiếm');
+				return;
+			}
+
+			const resultsDiv = document.getElementById('paper-search-results');
+			resultsDiv.innerHTML = '<p style="color: #6b7280; text-align: center;">Đang tìm kiếm...</p>';
+
+			try {
+				// Try to parse as ID first
+				if (/^\d+$/.test(query)) {
+					// It's a number, try direct ID lookup
+					window.location.href = `review.html?id=${query}`;
+					return;
+				}
+
+				// Search by title or DOI
+				const res = await fetch(`${API_BASE}/api/papers/query?q=${encodeURIComponent(query)}&page=0&size=20`);
+				if (!res.ok) throw new Error(`HTTP ${res.status}`);
+				
+				const data = await res.json();
+				if (data.content && data.content.length > 0) {
+					displayPaperResults(data.content, `Kết quả tìm kiếm (${data.totalElements} bài):`);
+				} else {
+					resultsDiv.innerHTML = '<p style="color: #dc3545; text-align: center;">Không tìm thấy bài báo nào.</p>';
+				}
+			} catch (err) {
+				console.error('Error searching papers:', err);
+				resultsDiv.innerHTML = '<p style="color: #dc3545; text-align: center;">Lỗi khi tìm kiếm: ' + err.message + '</p>';
+			}
+		}
+
+		// Display paper results
+		function displayPaperResults(papers, title) {
+			const resultsDiv = document.getElementById('paper-search-results');
+			let html = `<h3 style="margin-top: 0; font-size: 16px;">${title}</h3>`;
+			
+			papers.forEach(paper => {
+				const authors = paper.authors && paper.authors.length > 0 
+					? paper.authors.slice(0, 3).join(', ') + (paper.authors.length > 3 ? ' et al.' : '')
+					: 'N/A';
+				
+				html += `
+					<div style="padding: 12px; border: 1px solid #e5e7eb; border-radius: 8px; margin-bottom: 8px; cursor: pointer; transition: all 0.2s;"
+						onmouseover="this.style.background='#f8f9fa'" 
+						onmouseout="this.style.background='#fff'"
+						onclick="selectPaper(${paper.paperId})">
+						<div style="font-weight: 600; margin-bottom: 4px; color: #1f2430;">${paper.title || '—'}</div>
+						<div style="font-size: 12px; color: #6b7280; margin-bottom: 4px;">
+							${authors} | ${paper.publicationYear || '—'} | ${paper.citationCount || 0} citations
+						</div>
+						<div style="font-size: 11px; color: #9ca3af;">
+							DOI: ${paper.doi || 'N/A'} | ID: #${paper.paperId}
+						</div>
+						<div style="margin-top: 4px;">
+							<span class="status-pill status-${paper.status || 'IMPORTED'}">${paper.status || 'IMPORTED'}</span>
+						</div>
+					</div>
+				`;
+			});
+
+			resultsDiv.innerHTML = html;
+		}
+
+		// Select paper and navigate to review
+		function selectPaper(id) {
+			window.location.href = `review.html?id=${id}`;
+		}
+
+		// Allow Enter key to trigger search
+		const searchInput = document.getElementById('paper-search-input');
+		if (searchInput) {
+			searchInput.addEventListener('keypress', (e) => {
+				if (e.key === 'Enter') {
+					searchPapers();
+				}
+			});
+		}
+
+		// Load recent papers for quick selection
+		async function loadRecentPapers() {
+			try {
+				const res = await fetch(`${API_BASE}/api/papers/query?page=0&size=10`);
+				if (!res.ok) return;
+				const data = await res.json();
+				if (data.content && data.content.length > 0) {
+					displayPaperResults(data.content, 'Bài báo gần đây:');
+				}
+			} catch (err) {
+				console.error('Error loading recent papers:', err);
+			}
+		}
+
+		// Search papers
+		async function searchPapers() {
+			const searchInput = document.getElementById('paper-search-input');
+			const query = searchInput?.value?.trim();
+			
+			if (!query) {
+				alert('Vui lòng nhập từ khóa tìm kiếm');
+				return;
+			}
+
+			const resultsDiv = document.getElementById('paper-search-results');
+			resultsDiv.innerHTML = '<p style="color: #6b7280; text-align: center;">Đang tìm kiếm...</p>';
+
+			try {
+				// Try to parse as ID first
+				if (/^\d+$/.test(query)) {
+					// It's a number, try direct ID lookup
+					window.location.href = `review.html?id=${query}`;
+					return;
+				}
+
+				// Search by title or DOI
+				const res = await fetch(`${API_BASE}/api/papers/query?q=${encodeURIComponent(query)}&page=0&size=20`);
+				if (!res.ok) throw new Error(`HTTP ${res.status}`);
+				
+				const data = await res.json();
+				if (data.content && data.content.length > 0) {
+					displayPaperResults(data.content, `Kết quả tìm kiếm (${data.totalElements} bài):`);
+				} else {
+					resultsDiv.innerHTML = '<p style="color: #dc3545; text-align: center;">Không tìm thấy bài báo nào.</p>';
+				}
+			} catch (err) {
+				console.error('Error searching papers:', err);
+				resultsDiv.innerHTML = '<p style="color: #dc3545; text-align: center;">Lỗi khi tìm kiếm: ' + err.message + '</p>';
+			}
+		}
+
+		// Display paper results
+		function displayPaperResults(papers, title) {
+			const resultsDiv = document.getElementById('paper-search-results');
+			let html = `<h3 style="margin-top: 0; font-size: 16px;">${title}</h3>`;
+			
+			papers.forEach(paper => {
+				const authors = paper.authors && paper.authors.length > 0 
+					? paper.authors.slice(0, 3).join(', ') + (paper.authors.length > 3 ? ' et al.' : '')
+					: 'N/A';
+				
+				html += `
+					<div style="padding: 12px; border: 1px solid #e5e7eb; border-radius: 8px; margin-bottom: 8px; cursor: pointer; transition: all 0.2s;"
+						onmouseover="this.style.background='#f8f9fa'" 
+						onmouseout="this.style.background='#fff'"
+						onclick="selectPaper(${paper.paperId})">
+						<div style="font-weight: 600; margin-bottom: 4px; color: #1f2430;">${paper.title || '—'}</div>
+						<div style="font-size: 12px; color: #6b7280; margin-bottom: 4px;">
+							${authors} | ${paper.publicationYear || '—'} | ${paper.citationCount || 0} citations
+						</div>
+						<div style="font-size: 11px; color: #9ca3af;">
+							DOI: ${paper.doi || 'N/A'} | ID: #${paper.paperId}
+						</div>
+						<div style="margin-top: 4px;">
+							<span class="status-pill status-${paper.status || 'IMPORTED'}">${paper.status || 'IMPORTED'}</span>
+						</div>
+					</div>
+				`;
+			});
+
+			resultsDiv.innerHTML = html;
+		}
+
+		// Select paper and navigate to review
+		function selectPaper(id) {
+			window.location.href = `review.html?id=${id}`;
+		}
+
+		// Allow Enter key to trigger search
+		const searchInput = document.getElementById('paper-search-input');
+		if (searchInput) {
+			searchInput.addEventListener('keypress', (e) => {
+				if (e.key === 'Enter') {
+					searchPapers();
+				}
+			});
+		}
+	</script>
+</body>
+</html>
+

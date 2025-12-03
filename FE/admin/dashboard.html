@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+	<meta charset="UTF-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+	<title>Dashboard - Research Paper Admin</title>
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+	<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+	<style>
+		:root {
+			color-scheme: light;
+			font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+		}
+
+		body {
+			margin: 0;
+			background: #f5f6fb;
+			color: #1f2430;
+		}
+
+		header {
+			background: #1c1f4a;
+			color: #fff;
+			padding: 24px;
+		}
+
+		nav {
+			background: #fff;
+			padding: 12px 24px;
+			border-bottom: 1px solid #eef0fb;
+			display: flex;
+			flex-wrap: wrap;
+			gap: 8px;
+		}
+
+		nav a {
+			color: #5b67f2;
+			text-decoration: none;
+			padding: 8px 12px;
+			border-radius: 6px;
+			font-weight: 500;
+			transition: all 0.2s;
+		}
+
+		nav a:hover {
+			background: #f8f9fa;
+		}
+
+		nav a[style*="font-weight: 600"] {
+			background: #e0ecff;
+			color: #1d4ed8;
+		}
+
+		main {
+			padding: 24px;
+			max-width: 1600px;
+			margin: auto;
+		}
+
+		.stats-grid {
+			display: grid;
+			grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+			gap: 16px;
+			margin-bottom: 24px;
+		}
+
+		.stat-card {
+			background: #fff;
+			border-radius: 16px;
+			padding: 20px;
+			box-shadow: 0 10px 40px -24px rgba(15, 23, 42, 0.4);
+		}
+
+		.stat-label {
+			font-size: 12px;
+			color: #6b7280;
+			text-transform: uppercase;
+			letter-spacing: 0.05em;
+			margin-bottom: 8px;
+		}
+
+		.stat-value {
+			font-size: 32px;
+			font-weight: 700;
+			color: #1f2430;
+		}
+
+		.charts-grid {
+			display: grid;
+			grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+			gap: 24px;
+			margin-bottom: 24px;
+		}
+
+		.chart-card {
+			background: #fff;
+			border-radius: 16px;
+			padding: 20px;
+			box-shadow: 0 10px 40px -24px rgba(15, 23, 42, 0.4);
+		}
+
+		.chart-card h3 {
+			margin-top: 0;
+			font-size: 18px;
+			font-weight: 600;
+			margin-bottom: 16px;
+		}
+
+		.chart-container {
+			position: relative;
+			height: 300px;
+		}
+
+		table {
+			width: 100%;
+			border-collapse: collapse;
+			font-size: 14px;
+		}
+
+		th, td {
+			padding: 12px;
+			text-align: left;
+			border-bottom: 1px solid #eef0fb;
+		}
+
+		th {
+			font-size: 12px;
+			color: #6b7280;
+			text-transform: uppercase;
+			letter-spacing: 0.05em;
+		}
+
+		.loading {
+			text-align: center;
+			padding: 40px;
+			color: #6b7280;
+		}
+	</style>
+</head>
+<body>
+	<header>
+		<h1>📊 Dashboard</h1>
+		<p>Tổng quan hệ thống Research Paper Management</p>
+	</header>
+
+	<nav>
+		<a href="home.html">🏠 Home</a>
+		<a href="index.html">📄 Papers & Tìm kiếm</a>
+		<a href="dashboard.html" style="font-weight: 600; color: #1c1f4a;">📊 Dashboard</a>
+		<a href="review.html">👤 Review</a>
+	</nav>
+
+	<main>
+		<!-- Stats Cards -->
+		<div class="stats-grid">
+			<div class="stat-card">
+				<div class="stat-label">Tổng số Papers</div>
+				<div class="stat-value" id="stat-total">—</div>
+			</div>
+			<div class="stat-card">
+				<div class="stat-label">Validated</div>
+				<div class="stat-value" id="stat-validated">—</div>
+			</div>
+			<div class="stat-card">
+				<div class="stat-label">Reviewing</div>
+				<div class="stat-value" id="stat-reviewing">—</div>
+			</div>
+			<div class="stat-card">
+				<div class="stat-label">Flagged</div>
+				<div class="stat-value" id="stat-flagged">—</div>
+			</div>
+		</div>
+
+		<!-- Charts -->
+		<div class="charts-grid">
+			<div class="chart-card">
+				<h3>Papers by Status</h3>
+				<div class="chart-container">
+					<canvas id="chart-status"></canvas>
+				</div>
+			</div>
+			<div class="chart-card">
+				<h3>Papers by Year</h3>
+				<div class="chart-container">
+					<canvas id="chart-year"></canvas>
+				</div>
+			</div>
+			<div class="chart-card">
+				<h3>Citation Distribution</h3>
+				<div class="chart-container">
+					<canvas id="chart-citations"></canvas>
+				</div>
+			</div>
+		</div>
+
+		<!-- Top Lists -->
+		<div class="charts-grid">
+			<div class="chart-card">
+				<h3>Top Authors</h3>
+				<div id="top-authors" class="loading">Đang tải...</div>
+			</div>
+			<div class="chart-card">
+				<h3>Top Journals</h3>
+				<div id="top-journals" class="loading">Đang tải...</div>
+			</div>
+			<div class="chart-card">
+				<h3>Trending Keywords</h3>
+				<div id="top-keywords" class="loading">Đang tải...</div>
+			</div>
+		</div>
+	</main>
+
+	<script>
+		const API_BASE = 'http://localhost:8080';
+
+		async function loadDashboard() {
+			try {
+				// Load stats
+				const [statusRes, yearRes, citationsRes, authorsRes, journalsRes, keywordsRes] = await Promise.all([
+					fetch(`${API_BASE}/api/stats/papers-by-status`).catch(() => null),
+					fetch(`${API_BASE}/api/stats/papers-by-year`).catch(() => null),
+					fetch(`${API_BASE}/api/stats/citation-distribution`).catch(() => null),
+					fetch(`${API_BASE}/api/stats/top-authors?limit=10`).catch(() => null),
+					fetch(`${API_BASE}/api/stats/top-journals?limit=10`).catch(() => null),
+					fetch(`${API_BASE}/api/stats/trending-keywords?limit=10`).catch(() => null)
+				]);
+
+				// Render status chart
+				if (statusRes && statusRes.ok) {
+					const statusData = await statusRes.json();
+					renderStatusChart(statusData);
+					updateStats(statusData);
+				} else {
+					renderStatusChartFallback();
+				}
+
+				// Render year chart
+				if (yearRes && yearRes.ok) {
+					const yearData = await yearRes.json();
+					renderYearChart(yearData);
+				} else {
+					renderYearChartFallback();
+				}
+
+				// Render citations chart
+				if (citationsRes && citationsRes.ok) {
+					const citationsData = await citationsRes.json();
+					renderCitationsChart(citationsData);
+				} else {
+					renderCitationsChartFallback();
+				}
+
+				// Render top authors
+				if (authorsRes && authorsRes.ok) {
+					const authorsData = await authorsRes.json();
+					renderTopAuthors(authorsData);
+				} else {
+					document.getElementById('top-authors').innerHTML = '<p style="color: #6b7280;">API chưa sẵn sàng</p>';
+				}
+
+				// Render top journals
+				if (journalsRes && journalsRes.ok) {
+					const journalsData = await journalsRes.json();
+					renderTopJournals(journalsData);
+				} else {
+					document.getElementById('top-journals').innerHTML = '<p style="color: #6b7280;">API chưa sẵn sàng</p>';
+				}
+
+				// Render top keywords
+				if (keywordsRes && keywordsRes.ok) {
+					const keywordsData = await keywordsRes.json();
+					renderTopKeywords(keywordsData);
+				} else {
+					document.getElementById('top-keywords').innerHTML = '<p style="color: #6b7280;">API chưa sẵn sàng</p>';
+				}
+			} catch (err) {
+				console.error('Dashboard load error:', err);
+			}
+		}
+
+		function updateStats(statusData) {
+			let total = 0;
+			let validated = 0;
+			let reviewing = 0;
+			let flagged = 0;
+
+			if (statusData && Array.isArray(statusData)) {
+				statusData.forEach(item => {
+					total += item.count || 0;
+					if (item.status === 'VALIDATED') validated = item.count || 0;
+					if (item.status === 'REVIEWING') reviewing = item.count || 0;
+					if (item.status === 'FLAGGED') flagged = item.count || 0;
+				});
+			}
+
+			document.getElementById('stat-total').textContent = total;
+			document.getElementById('stat-validated').textContent = validated;
+			document.getElementById('stat-reviewing').textContent = reviewing;
+			document.getElementById('stat-flagged').textContent = flagged;
+		}
+
+		function renderStatusChart(data) {
+			const ctx = document.getElementById('chart-status');
+			if (!ctx) return;
+
+			const labels = data.map(d => d.status || 'Unknown');
+			const counts = data.map(d => d.count || 0);
+			const colors = ['#1d4ed8', '#b45309', '#059669', '#b91c1c', '#374151'];
+
+			new Chart(ctx, {
+				type: 'doughnut',
+				data: {
+					labels: labels,
+					datasets: [{
+						data: counts,
+						backgroundColor: colors.slice(0, labels.length)
+					}]
+				},
+				options: {
+					responsive: true,
+					maintainAspectRatio: false,
+					plugins: {
+						legend: { position: 'bottom' }
+					}
+				}
+			});
+		}
+
+		function renderStatusChartFallback() {
+			document.getElementById('chart-status').parentElement.innerHTML = 
+				'<p style="text-align: center; color: #6b7280; padding: 40px;">API chưa sẵn sàng</p>';
+		}
+
+		function renderYearChart(data) {
+			const ctx = document.getElementById('chart-year');
+			if (!ctx) return;
+
+			const labels = data.map(d => d.year || 'Unknown').sort();
+			const counts = labels.map(year => {
+				const item = data.find(d => d.year === year);
+				return item ? item.count : 0;
+			});
+
+			new Chart(ctx, {
+				type: 'bar',
+				data: {
+					labels: labels,
+					datasets: [{
+						label: 'Số papers',
+						data: counts,
+						backgroundColor: '#5b67f2'
+					}]
+				},
+				options: {
+					responsive: true,
+					maintainAspectRatio: false,
+					plugins: {
+						legend: { display: false }
+					},
+					scales: {
+						y: { beginAtZero: true }
+					}
+				}
+			});
+		}
+
+		function renderYearChartFallback() {
+			document.getElementById('chart-year').parentElement.innerHTML = 
+				'<p style="text-align: center; color: #6b7280; padding: 40px;">API chưa sẵn sàng</p>';
+		}
+
+		function renderCitationsChart(data) {
+			const ctx = document.getElementById('chart-citations');
+			if (!ctx) return;
+
+			// Assume data is array of {range: "0-10", count: 5}
+			const labels = data.map(d => d.range || 'Unknown');
+			const counts = data.map(d => d.count || 0);
+
+			new Chart(ctx, {
+				type: 'bar',
+				data: {
+					labels: labels,
+					datasets: [{
+						label: 'Số papers',
+						data: counts,
+						backgroundColor: '#8b5cf6'
+					}]
+				},
+				options: {
+					responsive: true,
+					maintainAspectRatio: false,
+					plugins: {
+						legend: { display: false }
+					},
+					scales: {
+						y: { beginAtZero: true }
+					}
+				}
+			});
+		}
+
+		function renderCitationsChartFallback() {
+			document.getElementById('chart-citations').parentElement.innerHTML = 
+				'<p style="text-align: center; color: #6b7280; padding: 40px;">API chưa sẵn sàng</p>';
+		}
+
+		function renderTopAuthors(data) {
+			const container = document.getElementById('top-authors');
+			if (!data || !Array.isArray(data) || data.length === 0) {
+				container.innerHTML = '<p style="color: #6b7280;">Chưa có dữ liệu</p>';
+				return;
+			}
+
+			let html = '<table><thead><tr><th>#</th><th>Tác giả</th><th>Số papers</th></tr></thead><tbody>';
+			data.forEach((author, idx) => {
+				html += `<tr>
+					<td>${idx + 1}</td>
+					<td>${author.name || '—'}</td>
+					<td>${author.paperCount || 0}</td>
+				</tr>`;
+			});
+			html += '</tbody></table>';
+			container.innerHTML = html;
+		}
+
+		function renderTopJournals(data) {
+			const container = document.getElementById('top-journals');
+			if (!data || !Array.isArray(data) || data.length === 0) {
+				container.innerHTML = '<p style="color: #6b7280;">Chưa có dữ liệu</p>';
+				return;
+			}
+
+			let html = '<table><thead><tr><th>#</th><th>Journal</th><th>Số papers</th></tr></thead><tbody>';
+			data.forEach((journal, idx) => {
+				html += `<tr>
+					<td>${idx + 1}</td>
+					<td>${journal.name || '—'}</td>
+					<td>${journal.paperCount || 0}</td>
+				</tr>`;
+			});
+			html += '</tbody></table>';
+			container.innerHTML = html;
+		}
+
+		function renderTopKeywords(data) {
+			const container = document.getElementById('top-keywords');
+			if (!data || !Array.isArray(data) || data.length === 0) {
+				container.innerHTML = '<p style="color: #6b7280;">Chưa có dữ liệu</p>';
+				return;
+			}
+
+			let html = '<table><thead><tr><th>#</th><th>Keyword</th><th>Số papers</th></tr></thead><tbody>';
+			data.forEach((keyword, idx) => {
+				html += `<tr>
+					<td>${idx + 1}</td>
+					<td>${keyword.name || '—'}</td>
+					<td>${keyword.paperCount || 0}</td>
+				</tr>`;
+			});
+			html += '</tbody></table>';
+			container.innerHTML = html;
+		}
+
+		loadDashboard();
+	</script>
+</body>
+</html>
+

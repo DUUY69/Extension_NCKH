@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+	<meta charset="UTF-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+	<title>Advanced Search - Research Paper Admin</title>
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+	<style>
+		:root {
+			color-scheme: light;
+			font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+		}
+
+		body {
+			margin: 0;
+			background: #f5f6fb;
+			color: #1f2430;
+		}
+
+		header {
+			background: #1c1f4a;
+			color: #fff;
+			padding: 24px;
+		}
+
+		nav {
+			background: #fff;
+			padding: 12px 24px;
+			border-bottom: 1px solid #eef0fb;
+			display: flex;
+			flex-wrap: wrap;
+			gap: 8px;
+		}
+
+		nav a {
+			color: #5b67f2;
+			text-decoration: none;
+			padding: 8px 12px;
+			border-radius: 6px;
+			font-weight: 500;
+			transition: all 0.2s;
+		}
+
+		nav a:hover {
+			background: #f8f9fa;
+		}
+
+		nav a[style*="font-weight: 600"] {
+			background: #e0ecff;
+			color: #1d4ed8;
+		}
+
+		main {
+			padding: 24px;
+			max-width: 1400px;
+			margin: auto;
+		}
+
+		section {
+			background: #fff;
+			border-radius: 16px;
+			padding: 20px;
+			margin-bottom: 24px;
+			box-shadow: 0 10px 40px -24px rgba(15, 23, 42, 0.4);
+		}
+
+		h1 {
+			margin: 0;
+			font-size: 24px;
+			font-weight: 600;
+		}
+
+		h2 {
+			margin-top: 0;
+			font-size: 18px;
+			font-weight: 600;
+		}
+
+		label {
+			font-size: 14px;
+			font-weight: 500;
+			margin-right: 8px;
+			display: block;
+			margin-bottom: 4px;
+		}
+
+		input, select, button, textarea {
+			font-family: inherit;
+			font-size: 14px;
+			border: 1px solid #d6d9f5;
+			border-radius: 8px;
+			padding: 10px 12px;
+			background: #fff;
+			width: 100%;
+			box-sizing: border-box;
+		}
+
+		button {
+			background: linear-gradient(135deg, #5b67f2, #8b5cf6);
+			color: #fff;
+			border: none;
+			cursor: pointer;
+			font-weight: 600;
+			width: auto;
+			padding: 10px 24px;
+		}
+
+		button:disabled {
+			opacity: 0.6;
+			cursor: not-allowed;
+		}
+
+		.filter-grid {
+			display: grid;
+			grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+			gap: 16px;
+			margin-bottom: 16px;
+		}
+
+		table {
+			width: 100%;
+			border-collapse: collapse;
+			font-size: 14px;
+		}
+
+		th, td {
+			padding: 12px 10px;
+			border-bottom: 1px solid #eef0fb;
+			vertical-align: top;
+			text-align: left;
+		}
+
+		th {
+			font-size: 13px;
+			color: #6b7280;
+			text-transform: uppercase;
+			letter-spacing: 0.05em;
+		}
+
+		tr:hover {
+			background: #f9f9ff;
+		}
+
+		tr[data-paper-id] {
+			cursor: pointer;
+		}
+
+		.status-pill {
+			display: inline-flex;
+			align-items: center;
+			gap: 6px;
+			padding: 4px 10px;
+			border-radius: 999px;
+			font-size: 12px;
+			font-weight: 600;
+		}
+
+		.status-IMPORTED { background: #e0ecff; color: #1d4ed8; }
+		.status-REVIEWING { background: #fff7e6; color: #b45309; }
+		.status-VALIDATED { background: #e0ffe6; color: #059669; }
+		.status-FLAGGED { background: #ffe4e6; color: #b91c1c; }
+		.status-ARCHIVED { background: #e5e7eb; color: #374151; }
+
+		#detail-panel {
+			position: fixed;
+			right: 0;
+			top: 0;
+			width: 750px;
+			height: 100vh;
+			background: #fff;
+			box-shadow: -4px 0 24px rgba(0,0,0,0.1);
+			overflow-y: auto;
+			transform: translateX(100%);
+			transition: transform 0.3s;
+			z-index: 1000;
+		}
+
+		#detail-panel.open {
+			transform: translateX(0);
+		}
+
+		.panel-header {
+			padding: 20px;
+			border-bottom: 1px solid #eef0fb;
+			display: flex;
+			justify-content: space-between;
+			align-items: center;
+		}
+
+		.panel-content {
+			padding: 20px;
+		}
+
+		.related-papers {
+			margin-top: 24px;
+		}
+
+		.related-item {
+			padding: 12px;
+			border: 1px solid #eef0fb;
+			border-radius: 8px;
+			margin-bottom: 8px;
+			cursor: pointer;
+		}
+
+		.related-item:hover {
+			background: #f9f9ff;
+		}
+
+		.keyword-tag {
+			display: inline-block;
+			padding: 4px 8px;
+			background: #e0ecff;
+			color: #1d4ed8;
+			border-radius: 4px;
+			font-size: 12px;
+			margin: 2px;
+		}
+	</style>
+</head>
+<body>
+	<header>
+		<h1>🔍 Advanced Search</h1>
+		<p>Tìm kiếm và phân tích bài báo với bộ lọc nâng cao</p>
+	</header>
+
+	<nav>
+		<a href="home.html">🏠 Home</a>
+		<a href="index.html" style="font-weight: 600; color: #1c1f4a;">📄 Papers & Tìm kiếm</a>
+		<a href="dashboard.html">📊 Dashboard</a>
+		<a href="review.html">👤 Review</a>
+	</nav>
+
+	<main>
+		<section>
+			<h2>Bộ lọc tìm kiếm</h2>
+			<div class="filter-grid">
+				<div>
+					<label>Từ khóa (title)</label>
+					<input type="text" id="filter-q" placeholder="Nhập từ khóa...">
+				</div>
+				<div>
+					<label>Trạng thái</label>
+					<select id="filter-status">
+						<option value="">Tất cả</option>
+						<option value="IMPORTED">IMPORTED</option>
+						<option value="REVIEWING">REVIEWING</option>
+						<option value="VALIDATED">VALIDATED</option>
+						<option value="FLAGGED">FLAGGED</option>
+						<option value="ARCHIVED">ARCHIVED</option>
+					</select>
+				</div>
+				<div>
+					<label>Năm từ</label>
+					<input type="number" id="filter-yearFrom" placeholder="2020" min="1900" max="2030">
+				</div>
+				<div>
+					<label>Năm đến</label>
+					<input type="number" id="filter-yearTo" placeholder="2025" min="1900" max="2030">
+				</div>
+				<div>
+					<label>Trích dẫn tối thiểu</label>
+					<input type="number" id="filter-minCitations" placeholder="0" min="0">
+				</div>
+				<div>
+					<label>Trích dẫn tối đa</label>
+					<input type="number" id="filter-maxCitations" placeholder="1000" min="0">
+				</div>
+				<div>
+					<label>Từ khóa (keyword)</label>
+					<input type="text" id="filter-keyword" list="keyword-list" placeholder="Chọn hoặc nhập từ khóa...">
+					<datalist id="keyword-list"></datalist>
+				</div>
+				<div>
+					<label>Tác giả</label>
+					<input type="text" id="filter-author" placeholder="Tên tác giả">
+				</div>
+				<div>
+					<label>Lĩnh vực</label>
+					<input type="text" id="filter-field" list="field-list" placeholder="Chọn hoặc nhập lĩnh vực...">
+					<datalist id="field-list"></datalist>
+				</div>
+			</div>
+			<button id="btn-search">🔍 Tìm kiếm</button>
+			<button id="btn-reset" style="background: #6b7280; margin-left: 8px;">Xóa bộ lọc</button>
+		</section>
+
+		<section>
+			<h2>Kết quả tìm kiếm</h2>
+			<div id="search-results">
+				<p style="text-align: center; color: #6b7280;">Nhấn "Tìm kiếm" để bắt đầu</p>
+			</div>
+		</section>
+	</main>
+
+	<div id="detail-panel">
+		<div class="panel-header">
+			<h2 style="margin: 0;">Chi tiết bài báo</h2>
+			<button id="btn-close-panel" style="width: auto; padding: 4px 12px;">✕</button>
+		</div>
+		<div class="panel-content" id="panel-content">
+			<p>Chọn một bài báo để xem chi tiết</p>
+		</div>
+	</div>
+
+	<script>
+		const API_BASE = 'http://localhost:8080';
+		let currentPage = 0;
+		const pageSize = 25;
+
+		// Load keywords and research fields on page load
+		async function loadKeywordsAndFields() {
+			try {
+				const [keywordsRes, fieldsRes] = await Promise.all([
+					fetch(`${API_BASE}/api/stats/all-keywords`),
+					fetch(`${API_BASE}/api/stats/all-research-fields`)
+				]);
+
+				if (keywordsRes.ok) {
+					const keywords = await keywordsRes.json();
+					const keywordList = document.getElementById('keyword-list');
+					keywordList.innerHTML = '';
+					keywords.forEach(keyword => {
+						const option = document.createElement('option');
+						option.value = keyword;
+						keywordList.appendChild(option);
+					});
+				}
+
+				if (fieldsRes.ok) {
+					const fields = await fieldsRes.json();
+					const fieldList = document.getElementById('field-list');
+					fieldList.innerHTML = '';
+					fields.forEach(field => {
+						const option = document.createElement('option');
+						option.value = field;
+						fieldList.appendChild(option);
+					});
+				}
+			} catch (err) {
+				console.error('Lỗi khi tải keywords và research fields:', err);
+			}
+		}
+
+		// Load data when page loads
+		loadKeywordsAndFields();
+
+		document.getElementById('btn-search').addEventListener('click', performSearch);
+		document.getElementById('btn-reset').addEventListener('click', resetFilters);
+		document.getElementById('btn-close-panel').addEventListener('click', () => {
+			document.getElementById('detail-panel').classList.remove('open');
+		});
+
+		async function performSearch() {
+			const params = new URLSearchParams();
+			params.set('page', currentPage);
+			params.set('size', pageSize);
+
+			const q = document.getElementById('filter-q').value.trim();
+			const status = document.getElementById('filter-status').value;
+			const yearFrom = document.getElementById('filter-yearFrom').value;
+			const yearTo = document.getElementById('filter-yearTo').value;
+			const minCitations = document.getElementById('filter-minCitations').value;
+			const maxCitations = document.getElementById('filter-maxCitations').value;
+			const keyword = document.getElementById('filter-keyword').value.trim();
+			const author = document.getElementById('filter-author').value.trim();
+			const field = document.getElementById('filter-field').value.trim();
+
+			if (q) params.set('q', q);
+			if (status) params.set('status', status);
+			if (yearFrom) params.set('yearFrom', yearFrom);
+			if (yearTo) params.set('yearTo', yearTo);
+			if (minCitations) params.set('minCitations', minCitations);
+			if (maxCitations) params.set('maxCitations', maxCitations);
+			if (keyword) params.set('keyword', keyword);
+			if (author) params.set('author', author);
+			if (field) params.set('field', field);
+
+			try {
+				const res = await fetch(`${API_BASE}/api/papers/query?${params.toString()}`);
+				if (!res.ok) {
+					document.getElementById('search-results').innerHTML = `<p style="color: red;">Lỗi: HTTP ${res.status}</p>`;
+					return;
+				}
+				const data = await res.json();
+				renderResults(data);
+			} catch (err) {
+				document.getElementById('search-results').innerHTML = `<p style="color: red;">Lỗi: ${err.message}</p>`;
+			}
+		}
+
+		function renderResults(data) {
+			const resultsDiv = document.getElementById('search-results');
+			if (!data.content || data.content.length === 0) {
+				resultsDiv.innerHTML = '<p style="text-align: center; color: #6b7280;">Không tìm thấy kết quả</p>';
+				return;
+			}
+
+			let html = `<table><thead><tr>
+				<th>ID</th><th>Tiêu đề</th><th>DOI</th><th>Năm</th><th>Trích dẫn</th><th>Trạng thái</th>
+			</tr></thead><tbody>`;
+
+			data.content.forEach(paper => {
+				html += `<tr data-paper-id="${paper.paperId}">
+					<td>#${paper.paperId}</td>
+					<td>${paper.title || '—'}</td>
+					<td><a href="https://doi.org/${paper.doi}" target="_blank">${paper.doi || '—'}</a></td>
+					<td>${paper.publicationYear || '—'}</td>
+					<td>${paper.citationCount || 0}</td>
+					<td><span class="status-pill status-${paper.status}">${paper.status}</span></td>
+				</tr>`;
+			});
+
+			html += '</tbody></table>';
+
+			if (data.totalPages > 1) {
+				html += `<div style="margin-top: 16px; text-align: center;">
+					<button ${currentPage === 0 ? 'disabled' : ''} onclick="currentPage--; performSearch();">← Trước</button>
+					<span style="margin: 0 16px;">Trang ${currentPage + 1} / ${data.totalPages}</span>
+					<button ${currentPage >= data.totalPages - 1 ? 'disabled' : ''} onclick="currentPage++; performSearch();">Sau →</button>
+				</div>`;
+			}
+
+			resultsDiv.innerHTML = html;
+
+			document.querySelectorAll('tr[data-paper-id]').forEach(row => {
+				row.addEventListener('click', () => {
+					const paperId = row.getAttribute('data-paper-id');
+					window.location.href = `detail.html?id=${paperId}`;
+				});
+			});
+		}
+
+		async function showPaperDetail(paperId) {
+			const panel = document.getElementById('detail-panel');
+			const content = document.getElementById('panel-content');
+			content.innerHTML = '<p>Đang tải...</p>';
+			panel.classList.add('open');
+
+			try {
+				const [detailRes, relatedRes] = await Promise.all([
+					fetch(`${API_BASE}/api/papers/${paperId}`),
+					fetch(`${API_BASE}/api/papers/${paperId}/related?limit=5`)
+				]);
+
+				const detail = await detailRes.json();
+				const related = await relatedRes.json();
+
+				let html = `<h3>${detail.title || '—'}</h3>`;
+				html += `<p><strong>DOI:</strong> <a href="https://doi.org/${detail.doi}" target="_blank">${detail.doi}</a></p>`;
+				html += `<p><strong>Năm:</strong> ${detail.publicationYear || '—'}</p>`;
+				html += `<p><strong>Trích dẫn:</strong> ${detail.citationCount || 0}</p>`;
+				html += `<p><strong>Trạng thái:</strong> <span class="status-pill status-${detail.status}">${detail.status}</span></p>`;
+
+				if (detail.authors && detail.authors.length > 0) {
+					html += `<p><strong>Tác giả:</strong> ${detail.authors.join(', ')}</p>`;
+				}
+
+				if (detail.keywords && detail.keywords.length > 0) {
+					html += `<p><strong>Từ khóa:</strong><br>`;
+					detail.keywords.forEach(kw => {
+						html += `<span class="keyword-tag">${kw}</span>`;
+					});
+					html += `</p>`;
+				}
+
+				if (detail.filteredAnalysis) {
+					const analysis = detail.filteredAnalysis;
+					html += `<hr><h4>Phân tích</h4>`;
+					if (analysis.qualityAssessment) {
+						html += `<p><strong>Điểm chất lượng:</strong> ${analysis.qualityAssessment.overallScore || '—'}/100</p>`;
+						html += `<p><strong>Nhãn:</strong> ${analysis.qualityAssessment.scoreLabel || '—'}</p>`;
+					}
+					if (analysis.summary) {
+						html += `<p><strong>Tóm tắt:</strong> ${analysis.summary.oneLiner || '—'}</p>`;
+					}
+				}
+
+				if (related && related.length > 0) {
+					html += `<div class="related-papers"><h4>Bài báo tương tự (${related.length})</h4>`;
+					related.forEach(rel => {
+						html += `<div class="related-item" onclick="window.location.href='detail.html?id=${rel.paperId}'">
+							<strong>${rel.title || '—'}</strong><br>
+							<small>${rel.doi || '—'} | ${rel.citationCount || 0} citations</small>
+						</div>`;
+					});
+					html += `</div>`;
+				}
+
+				content.innerHTML = html;
+			} catch (err) {
+				content.innerHTML = `<p style="color: red;">Lỗi: ${err.message}</p>`;
+			}
+		}
+
+		function resetFilters() {
+			document.getElementById('filter-q').value = '';
+			document.getElementById('filter-status').value = '';
+			document.getElementById('filter-yearFrom').value = '';
+			document.getElementById('filter-yearTo').value = '';
+			document.getElementById('filter-minCitations').value = '';
+			document.getElementById('filter-maxCitations').value = '';
+			document.getElementById('filter-keyword').value = '';
+			document.getElementById('filter-author').value = '';
+			document.getElementById('filter-field').value = '';
+			currentPage = 0;
+			document.getElementById('search-results').innerHTML = '<p style="text-align: center; color: #6b7280;">Nhấn "Tìm kiếm" để bắt đầu</p>';
+		}
+	</script>
+</body>
+</html>
+
